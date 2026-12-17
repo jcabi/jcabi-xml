@@ -594,7 +594,7 @@ final class XMLDocumentTest {
         final Node copy = xml.nodes("/r/@a").get(0).deepCopy();
         MatcherAssert.assertThat(
             copy.getNodeType(),
-            Matchers.equalTo((short) Node.ATTRIBUTE_NODE)
+            Matchers.equalTo(Node.ATTRIBUTE_NODE)
         );
         MatcherAssert.assertThat(
             copy.getNodeValue(),
@@ -613,7 +613,7 @@ final class XMLDocumentTest {
         final Node copy = xml.nodes("/r/text()").get(0).deepCopy();
         MatcherAssert.assertThat(
             copy.getNodeType(),
-            Matchers.equalTo((short) Node.TEXT_NODE)
+            Matchers.equalTo(Node.TEXT_NODE)
         );
         MatcherAssert.assertThat(
             copy.getNodeValue(),
