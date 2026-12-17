@@ -568,7 +568,11 @@ public final class XMLDocument implements XML {
         }
         final Document document = builder.newDocument();
         final Node imported = document.importNode(node, true);
-        document.appendChild(imported);
+        if (imported.getNodeType() != Node.ATTRIBUTE_NODE
+            && imported.getNodeType() != Node.TEXT_NODE
+            && imported.getNodeType() != Node.CDATA_SECTION_NODE) {
+            document.appendChild(imported);
+        }
         return imported;
     }
 
