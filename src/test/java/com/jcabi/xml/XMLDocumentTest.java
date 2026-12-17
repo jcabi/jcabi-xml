@@ -589,6 +589,39 @@ final class XMLDocumentTest {
     }
 
     @Test
+    void deepCopiesAttributeNode() {
+        final XML xml = new XMLDocument("<r a='value'>text</r>");
+        final Node copy = xml.nodes("/r/@a").get(0).deepCopy();
+        MatcherAssert.assertThat(
+            copy.getNodeType(),
+            Matchers.equalTo((short) Node.ATTRIBUTE_NODE)
+        );
+        MatcherAssert.assertThat(
+            copy.getNodeValue(),
+            Matchers.equalTo("value")
+        );
+        copy.setNodeValue("changed");
+        MatcherAssert.assertThat(
+            xml.xpath("/r/@a").get(0),
+            Matchers.equalTo("value")
+        );
+    }
+
+    @Test
+    void deepCopiesTextNode() {
+        final XML xml = new XMLDocument("<r a='value'>text</r>");
+        final Node copy = xml.nodes("/r/text()").get(0).deepCopy();
+        MatcherAssert.assertThat(
+            copy.getNodeType(),
+            Matchers.equalTo((short) Node.TEXT_NODE)
+        );
+        MatcherAssert.assertThat(
+            copy.getNodeValue(),
+            Matchers.equalTo("text")
+        );
+    }
+
+    @Test
     void appliesXpathToClonedNode() {
         final XML xml = new XMLDocument("<t6><z9 a='433'/></t6>");
         final XML root = xml.nodes("/t6").get(0);
