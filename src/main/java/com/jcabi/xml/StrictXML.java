@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import javax.xml.namespace.NamespaceContext;
-import lombok.EqualsAndHashCode;
 import org.cactoos.Scalar;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
@@ -28,7 +27,6 @@ import org.xml.sax.SAXParseException;
  * @since 0.7
  * @checkstyle AbbreviationAsWordInNameCheck (5 lines)
  */
-@EqualsAndHashCode(of = "origin")
 public final class StrictXML implements XML {
 
     /**
@@ -112,6 +110,16 @@ public final class StrictXML implements XML {
     @Override
     public String toString() {
         return this.origin.value().toString();
+    }
+
+    @Override
+    public boolean equals(final Object another) {
+        return this.origin.value().equals(another);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.origin.value().hashCode();
     }
 
     @Override
