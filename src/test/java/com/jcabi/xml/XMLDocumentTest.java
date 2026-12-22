@@ -821,6 +821,47 @@ final class XMLDocumentTest {
         );
     }
 
+    @Test
+    void equalsStrictXmlToDocumentWithSameContent() {
+        MatcherAssert.assertThat(
+            "StrictXML must be equal to XMLDocument with the same content",
+            new StrictXML(
+                new XMLDocument("<root>Paris</root>"),
+                new XMLDocument(XMLDocumentTest.XSD)
+            ),
+            Matchers.equalTo(new XMLDocument("<root>Paris</root>"))
+        );
+    }
+
+    @Test
+    void equalsStrictXmlToAnotherWithSameContent() {
+        MatcherAssert.assertThat(
+            "Two StrictXML objects with the same content must be equal",
+            new StrictXML(
+                new XMLDocument("<root>Rome</root>"),
+                new XMLDocument(XMLDocumentTest.XSD)
+            ),
+            Matchers.equalTo(
+                new StrictXML(
+                    new XMLDocument("<root>Rome</root>"),
+                    new XMLDocument(XMLDocumentTest.XSD)
+                )
+            )
+        );
+    }
+
+    @Test
+    void hashesStrictXmlAsEqualDocument() {
+        MatcherAssert.assertThat(
+            "StrictXML must have the same hash code as equal XMLDocument",
+            new StrictXML(
+                new XMLDocument("<root>Oslo</root>"),
+                new XMLDocument(XMLDocumentTest.XSD)
+            ).hashCode(),
+            Matchers.equalTo(new XMLDocument("<root>Oslo</root>").hashCode())
+        );
+    }
+
     // @checkstyle IllegalCatchCheck (20 lines)
     @SuppressWarnings("PMD.AvoidCatchingGenericException")
     private static long measure(final Callable<String> run) {
