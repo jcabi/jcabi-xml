@@ -6,6 +6,8 @@ package com.jcabi.xml;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
+import java.util.ListIterator;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -70,6 +72,51 @@ final class ListWrapperTest {
                     .xpath("/r/v/text()").subList(0, 2)
             ).getMessage(),
             Matchers.containsString("End of subList")
+        );
+    }
+
+    @Test
+    void forbidsRemovalThroughIterator() {
+        final Iterator<String> iterator = new XMLDocument("<r><v>one</v></r>")
+            .xpath("/r/v/text()").iterator();
+        iterator.next();
+        Assertions.assertThrows(
+            UnsupportedOperationException.class,
+            iterator::remove,
+            "Item is removed through the iterator"
+        );
+    }
+
+    @Test
+    void forbidsAdditionThroughListIterator() {
+        final ListIterator<XML> iterator = new XMLDocument("<r><v>two</v></r>")
+            .nodes("/r/v").listIterator();
+        Assertions.assertThrows(
+            UnsupportedOperationException.class,
+            () -> iterator.add(new XMLDocument("<v>invented</v>")),
+            "Item is added through the list iterator"
+        );
+    }
+
+    @Test
+    void forbidsReplacementThroughListIteratorFromIndex() {
+        final ListIterator<String> iterator = new XMLDocument("<r><v>one</v><v>two</v></r>")
+            .xpath("/r/v/text()").listIterator(1);
+        iterator.next();
+        Assertions.assertThrows(
+            UnsupportedOperationException.class,
+            () -> iterator.set("invented"),
+            "Item is replaced through the list iterator"
+        );
+    }
+
+    @Test
+    void forbidsClearingThroughSubList() {
+        Assertions.assertThrows(
+            UnsupportedOperationException.class,
+            () -> new XMLDocument("<r><v>one</v><v>two</v></r>")
+                .xpath("/r/v/text()").subList(0, 1).clear(),
+            "Items are removed through the sublist"
         );
     }
 }

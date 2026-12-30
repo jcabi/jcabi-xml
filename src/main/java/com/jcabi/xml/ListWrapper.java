@@ -5,6 +5,7 @@
 package com.jcabi.xml;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
@@ -152,7 +153,7 @@ final class ListWrapper<T> implements List<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return this.original.iterator();
+        return Collections.unmodifiableList(this.original).iterator();
     }
 
     @Override
@@ -162,12 +163,12 @@ final class ListWrapper<T> implements List<T> {
 
     @Override
     public ListIterator<T> listIterator() {
-        return this.original.listIterator();
+        return Collections.unmodifiableList(this.original).listIterator();
     }
 
     @Override
     public ListIterator<T> listIterator(final int index) {
-        return this.original.listIterator(index);
+        return Collections.unmodifiableList(this.original).listIterator(index);
     }
 
     @Override
@@ -232,7 +233,7 @@ final class ListWrapper<T> implements List<T> {
                 this.xpath
             );
         }
-        return this.original.subList(start, end);
+        return Collections.unmodifiableList(this.original).subList(start, end);
     }
 
     @Override
