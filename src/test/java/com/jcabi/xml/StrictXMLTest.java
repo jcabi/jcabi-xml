@@ -7,16 +7,12 @@ package com.jcabi.xml;
 import com.yegor256.OnlineMeans;
 import com.yegor256.Together;
 import com.yegor256.WeAreOnline;
-import java.io.IOException;
-import java.net.InetAddress;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.apache.commons.lang3.StringUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,13 +25,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @SuppressWarnings("PMD.UnnecessaryLocalRule")
 // @checkstyle AbbreviationAsWordInNameCheck (1 line)
 final class StrictXMLTest {
-
-    @BeforeEach
-    void weAreOnline() throws IOException {
-        Assumptions.assumeTrue(
-            InetAddress.getAllByName("w3.org")[0].isReachable(1000)
-        );
-    }
 
     @Test
     void passesValidXmlThrough() {
