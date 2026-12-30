@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +26,7 @@ import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
@@ -34,6 +36,7 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMResult;
 import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.SchemaFactory;
@@ -47,8 +50,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.ls.LSResourceResolver;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
 
 /**
  * Implementation of {@link XML}.
@@ -686,8 +691,8 @@ public final class XMLDocument implements XML {
         final TransformerFactory factory = TransformerFactory.newInstance();
         try {
             final Transformer trans = factory.newTransformer();
-            trans.transform(source, result);
-        } catch (final TransformerException ex) {
+            trans.transform(XMLDocument.restricted(source), result);
+        } catch (final TransformerException | ParserConfigurationException | SAXException ex) {
             throw new IllegalArgumentException(
                 String.format(
                     "Failed to transform %s to %s",
@@ -700,17 +705,43 @@ public final class XMLDocument implements XML {
         return result.getNode();
     }
 
+    private static Source restricted(final Source source)
+        throws ParserConfigurationException, SAXException {
+        final InputSource input = SAXSource.sourceToInputSource(source);
+        Source result = source;
+        if (input != null) {
+            final XMLReader reader;
+            if (source instanceof SAXSource && ((SAXSource) source).getXMLReader() != null) {
+                reader = ((SAXSource) source).getXMLReader();
+            } else {
+                final SAXParserFactory factory = SAXParserFactory.newInstance();
+                factory.setNamespaceAware(true);
+                reader = factory.newSAXParser().getXMLReader();
+            }
+            for (final String feature : XMLDocument.disabled()) {
+                reader.setFeature(feature, false);
+            }
+            result = new SAXSource(reader, input);
+        }
+        return result;
+    }
+
+    private static List<String> disabled() {
+        return Arrays.asList(
+            "http://xml.org/sax/features/external-general-entities",
+            "http://xml.org/sax/features/external-parameter-entities",
+            "http://apache.org/xml/features/nonvalidating/load-external-dtd"
+        );
+    }
+
     private static DocumentBuilderFactory configuredDFactory() {
         final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        if (factory.getClass().getName().contains("xerces")) {
-            try {
-                factory.setFeature(
-                    "http://apache.org/xml/features/nonvalidating/load-external-dtd",
-                    false
-                );
-            } catch (final ParserConfigurationException ex) {
-                throw new IllegalStateException(ex);
+        try {
+            for (final String feature : XMLDocument.disabled()) {
+                factory.setFeature(feature, false);
             }
+        } catch (final ParserConfigurationException ex) {
+            throw new IllegalStateException(ex);
         }
         factory.setNamespaceAware(true);
         return factory;
