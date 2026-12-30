@@ -111,7 +111,38 @@
 <a class="jxr_linenumber" name="L103" href="#L103">103</a>             Matchers.equalTo(XMLConstants.NULL_NS_URI)
 <a class="jxr_linenumber" name="L104" href="#L104">104</a>         );
 <a class="jxr_linenumber" name="L105" href="#L105">105</a>     }
-<a class="jxr_linenumber" name="L106" href="#L106">106</a> }
+<a class="jxr_linenumber" name="L106" href="#L106">106</a> 
+<a class="jxr_linenumber" name="L107" href="#L107">107</a>     @Test
+<a class="jxr_linenumber" name="L108" href="#L108">108</a>     <strong class="jxr_keyword">void</strong> resolvesPrefixAcrossMergedContexts() {
+<a class="jxr_linenumber" name="L109" href="#L109">109</a>         <strong class="jxr_keyword">final</strong> NamespaceContext ctx = <strong class="jxr_keyword">new</strong> XPathContext()
+<a class="jxr_linenumber" name="L110" href="#L110">110</a>             .merge(<strong class="jxr_keyword">new</strong> XPathContext().add(<span class="jxr_string">"other"</span>, <span class="jxr_string">"urn:other"</span>))
+<a class="jxr_linenumber" name="L111" href="#L111">111</a>             .merge(<strong class="jxr_keyword">new</strong> XPathContext().add(<span class="jxr_string">"target"</span>, <span class="jxr_string">"urn:target"</span>));
+<a class="jxr_linenumber" name="L112" href="#L112">112</a>         MatcherAssert.assertThat(
+<a class="jxr_linenumber" name="L113" href="#L113">113</a>             <span class="jxr_string">"the prefix bound by the second merged context must resolve"</span>,
+<a class="jxr_linenumber" name="L114" href="#L114">114</a>             ctx.getNamespaceURI(<span class="jxr_string">"target"</span>),
+<a class="jxr_linenumber" name="L115" href="#L115">115</a>             Matchers.equalTo(<span class="jxr_string">"urn:target"</span>)
+<a class="jxr_linenumber" name="L116" href="#L116">116</a>         );
+<a class="jxr_linenumber" name="L117" href="#L117">117</a>         MatcherAssert.assertThat(
+<a class="jxr_linenumber" name="L118" href="#L118">118</a>             <span class="jxr_string">"the prefix bound by the first merged context must still resolve"</span>,
+<a class="jxr_linenumber" name="L119" href="#L119">119</a>             ctx.getNamespaceURI(<span class="jxr_string">"other"</span>),
+<a class="jxr_linenumber" name="L120" href="#L120">120</a>             Matchers.equalTo(<span class="jxr_string">"urn:other"</span>)
+<a class="jxr_linenumber" name="L121" href="#L121">121</a>         );
+<a class="jxr_linenumber" name="L122" href="#L122">122</a>     }
+<a class="jxr_linenumber" name="L123" href="#L123">123</a> 
+<a class="jxr_linenumber" name="L124" href="#L124">124</a>     @Test
+<a class="jxr_linenumber" name="L125" href="#L125">125</a>     <strong class="jxr_keyword">void</strong> queriesXmlThroughMergedContexts() {
+<a class="jxr_linenumber" name="L126" href="#L126">126</a>         <strong class="jxr_keyword">final</strong> XPathContext ctx = <strong class="jxr_keyword">new</strong> XPathContext()
+<a class="jxr_linenumber" name="L127" href="#L127">127</a>             .merge(<strong class="jxr_keyword">new</strong> XPathContext().add(<span class="jxr_string">"other"</span>, <span class="jxr_string">"urn:other"</span>))
+<a class="jxr_linenumber" name="L128" href="#L128">128</a>             .merge(<strong class="jxr_keyword">new</strong> XPathContext().add(<span class="jxr_string">"target"</span>, <span class="jxr_string">"urn:target"</span>));
+<a class="jxr_linenumber" name="L129" href="#L129">129</a>         MatcherAssert.assertThat(
+<a class="jxr_linenumber" name="L130" href="#L130">130</a>             <span class="jxr_string">"an XPath query must resolve a prefix bound by a later context"</span>,
+<a class="jxr_linenumber" name="L131" href="#L131">131</a>             <strong class="jxr_keyword">new</strong> XMLDocument(<span class="jxr_string">"&lt;r xmlns='urn:target'&gt;value&lt;/r&gt;"</span>)
+<a class="jxr_linenumber" name="L132" href="#L132">132</a>                 .merge(ctx)
+<a class="jxr_linenumber" name="L133" href="#L133">133</a>                 .xpath(<span class="jxr_string">"/target:r/text()"</span>),
+<a class="jxr_linenumber" name="L134" href="#L134">134</a>             Matchers.hasItem(<span class="jxr_string">"value"</span>)
+<a class="jxr_linenumber" name="L135" href="#L135">135</a>         );
+<a class="jxr_linenumber" name="L136" href="#L136">136</a>     }
+<a class="jxr_linenumber" name="L137" href="#L137">137</a> }
 </pre>
 <hr/>
 <div id="footer">© 2012–2026 <a href="https://www.jcabi.com">jcabi.com</a></div>
