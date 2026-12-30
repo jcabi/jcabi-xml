@@ -9,6 +9,7 @@ import com.yegor256.Together;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.stream.StreamSource;
 import javax.xml.xpath.XPathFactory;
 import net.sf.saxon.xpath.XPathFactoryImpl;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -72,6 +74,43 @@ final class XMLDocumentTest {
         "<xs:element name='root' type='xs:string'/>",
         "</xs:schema>"
     );
+
+    @Test
+    void skipsExternalEntities(@TempDir final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "The parser did not limit expansion to internal entities",
+            new XMLDocument(XMLDocumentTest.input(temp)).xpath("/r/text()"),
+            Matchers.contains("local")
+        );
+    }
+
+    @Test
+    void skipsExternalEntitiesInSources(@TempDir final Path temp) throws IOException {
+        try (StringReader text = new StringReader(XMLDocumentTest.input(temp))) {
+            MatcherAssert.assertThat(
+                "The source did not limit expansion to internal entities",
+                new XMLDocument(new StreamSource(text)).xpath("/r/text()"),
+                Matchers.contains("local")
+            );
+        }
+    }
+
+    @Test
+    void skipsExternalParameters(@TempDir final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "The parser did not ignore the external declaration",
+            new XMLDocument(
+                String.format(
+                    "<!DOCTYPE r [<!ENTITY %% p SYSTEM '%s'>%%p;]><r/>",
+                    Files.write(
+                        temp.resolve("defaults.dtd"),
+                        Collections.singleton("<!ATTLIST r key CDATA 'extra'>")
+                    ).toUri()
+                )
+            ).xpath("/r/@key"),
+            Matchers.empty()
+        );
+    }
 
     @Test
     void findsDocumentNodesWithXpath() {
@@ -928,6 +967,16 @@ final class XMLDocumentTest {
             Collectors.joining(
                 "", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root>", "</root>"
             )
+        );
+    }
+
+    private static String input(final Path temp) throws IOException {
+        return String.format(
+            "<!DOCTYPE r [<!ENTITY a 'local'><!ENTITY b SYSTEM '%s'>]><r>&a;&b;</r>",
+            Files.write(
+                temp.resolve("text"),
+                Collections.singleton(RandomStringUtils.secure().nextAlphabetic(15))
+            ).toUri()
         );
     }
 }
